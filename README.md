@@ -30,31 +30,31 @@ README.md
 ## Install
 
 ```bash
-pip install -r /Users/adithyashetty/Desktop/lime_grad/requirements.txt
+pip install -r /Users/lime_grad/requirements.txt
 ```
 
 ## Run The Demo
 
 ```bash
-python /Users/adithyashetty/Desktop/lime_grad/gradcam/demo.py \
+python /Users/lime_grad/gradcam/demo.py \
   --image /absolute/path/to/image.jpg \
   --model resnet50 \
-  --output /Users/adithyashetty/Desktop/lime_grad/gradcam_result.jpg
+  --output /Users/lime_grad/gradcam_result.jpg
 ```
 
 Example with an explicit class index:
 
 ```bash
-python /Users/adithyashetty/Desktop/lime_grad/gradcam/demo.py \
+python /Users/lime_grad/gradcam/demo.py \
   --image /absolute/path/to/image.jpg \
   --model vgg16 \
   --class-index 281 \
-  --output /Users/adithyashetty/Desktop/lime_grad/dog_cam.jpg
+  --output /Users/lime_grad/dog_cam.jpg
 ```
 
 ## What This Repo Implements From The Paper
 
-The implementation in [gradcam.py](/Users/adithyashetty/Desktop/lime_grad/gradcam/core/gradcam.py) follows the Grad-CAM method itself, not a different saliency method:
+The implementation in [gradcam.py](/Users/lime_grad/gradcam/core/gradcam.py) follows the Grad-CAM method itself, not a different saliency method:
 
 - It uses the target class score before softmax
 - It computes gradients with respect to a chosen convolutional feature tensor
@@ -87,7 +87,7 @@ The demo currently supports these torchvision classifiers:
 - `vgg16`
 - `resnet50`
 
-These are preconfigured in [demo.py](/Users/adithyashetty/Desktop/lime_grad/gradcam/demo.py#L17).
+These are preconfigured in [demo.py](/Users/lime_grad/gradcam/demo.py#L17).
 
 ### 3. Target Layers
 
@@ -111,7 +111,7 @@ You can use:
 
 ### 5. Core API Tensor Input
 
-If you use the Python class directly instead of the demo, [GradCAM](/Users/adithyashetty/Desktop/lime_grad/gradcam/core/gradcam.py#L35) accepts:
+If you use the Python class directly instead of the demo, [GradCAM](/Users/lime_grad/gradcam/core/gradcam.py#L35) accepts:
 
 - A PyTorch tensor with shape `[batch, channels, height, width]`
 - A batch size of `1` or more
@@ -217,10 +217,10 @@ Be suspicious if:
 
 ## File Guide
 
-- [hooks.py](/Users/adithyashetty/Desktop/lime_grad/gradcam/core/hooks.py): captures target-layer activations and output gradients
-- [gradcam.py](/Users/adithyashetty/Desktop/lime_grad/gradcam/core/gradcam.py): implements Grad-CAM
-- [visualize.py](/Users/adithyashetty/Desktop/lime_grad/gradcam/utils/visualize.py): preprocessing and overlay utilities
-- [demo.py](/Users/adithyashetty/Desktop/lime_grad/gradcam/demo.py): runnable CLI demo
+- [hooks.py](/Users/ime_grad/gradcam/core/hooks.py): captures target-layer activations and output gradients
+- [gradcam.py](/Users/lime_grad/gradcam/core/gradcam.py): implements Grad-CAM
+- [visualize.py](/Users/ime_grad/gradcam/utils/visualize.py): preprocessing and overlay utilities
+- [demo.py](/Users/lime_grad/gradcam/demo.py): runnable CLI demo
 
 ## Limitations
 

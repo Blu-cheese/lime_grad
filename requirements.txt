@@ -3,3 +3,4 @@ torchvision>=0.17
 numpy>=1.24
 Pillow>=10.0
 matplotlib>=3.8
+av>=12.0

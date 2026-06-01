@@ -1,0 +1,9 @@
+/archive.zip
+/data/
+/ped2_preview.jpg
+/runs/
+/.cache/
+/.venv-mps/
+__pycache__/
+*.pyc
+.DS_Store

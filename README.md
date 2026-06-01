@@ -20,12 +20,38 @@ gradcam/
 ├── core/
 │   ├── hooks.py
 │   ├── gradcam.py
+├── data/
+│   ├── ucsd_ped2.py
+├── models/
+│   ├── ped2_autoencoder.py
 ├── utils/
 │   ├── visualize.py
+│   ├── anomaly.py
 ├── demo.py
+├── demo_ped2.py
+├── demo_ped2_anomaly.py
+├── train_ped2_autoencoder.py
 requirements.txt
 README.md
 ```
+
+## Surveillance Extension
+
+The repo now also includes a starting point for **surveillance anomaly detection** using the
+UCSD Ped2 benchmark:
+
+- [gradcam/data/ucsd_ped2.py](/Users/adithyashetty/Desktop/Semester6/lime_grad/gradcam/data/ucsd_ped2.py) builds sliding-window clips from Ped2 frame sequences and loads pixel-level anomaly masks for the test split
+- [gradcam/demo_ped2.py](/Users/adithyashetty/Desktop/Semester6/lime_grad/gradcam/demo_ped2.py) previews surveillance clips and saves a montage with anomaly masks overlaid in red
+
+This is the first step toward a niche version of the project that focuses on **security footage
+and unusual behavior detection** instead of only single-image classifier explanations.
+
+The first learnable surveillance baseline in the repo is a **normal-only 3D autoencoder**:
+
+- train on normal Ped2 clips only
+- reconstruct short video windows
+- treat high reconstruction error as an anomaly score
+- use the error map as a localization heatmap for suspicious regions
 
 ## Install
 
@@ -51,6 +77,107 @@ python /Users/adithyashetty/Desktop/lime_grad/gradcam/demo.py \
   --class-index 281 \
   --output /Users/adithyashetty/Desktop/lime_grad/dog_cam.jpg
 ```
+
+## Run The Ped2 Surveillance Preview
+
+After extracting `archive.zip` into the repo, the UCSD dataset is expected under:
+
+```text
+data/UCSD_Anomaly_Dataset.v1p2/UCSDped2
+```
+
+Preview a Ped2 test sequence with anomaly masks:
+
+```bash
+python /Users/adithyashetty/Desktop/Semester6/lime_grad/gradcam/demo_ped2.py \
+  --dataset-root /Users/adithyashetty/Desktop/Semester6/lime_grad/data \
+  --split test \
+  --sequence Test001 \
+  --clip-length 16 \
+  --stride 8 \
+  --output /Users/adithyashetty/Desktop/Semester6/lime_grad/ped2_preview.jpg
+```
+
+The preview script prints:
+
+- how many sequences/clips were indexed
+- whether the selected clip contains anomalous frames
+- where the montage image was saved
+
+## Train The Ped2 Anomaly Baseline
+
+This baseline is designed for the actual Ped2 setup where the training split contains only
+normal clips.
+
+```bash
+python /Users/adithyashetty/Desktop/Semester6/lime_grad/gradcam/train_ped2_autoencoder.py \
+  --dataset-root /Users/adithyashetty/Desktop/Semester6/lime_grad/data \
+  --output-dir /Users/adithyashetty/Desktop/Semester6/lime_grad/runs/ped2_autoencoder
+```
+
+The script:
+
+- holds out a few normal train sequences for validation
+- trains a small 3D convolutional autoencoder on normal clips
+- saves `best_autoencoder.pt`
+- computes frame-level and clip-level anomaly metrics on Ped2 test windows
+
+## Run The Ped2 Anomaly Demo
+
+```bash
+python /Users/adithyashetty/Desktop/Semester6/lime_grad/gradcam/demo_ped2_anomaly.py \
+  --checkpoint /Users/adithyashetty/Desktop/Semester6/lime_grad/runs/ped2_autoencoder/best_autoencoder.pt \
+  --sequence Test001 \
+  --start-frame 1 \
+  --output-dir /Users/adithyashetty/Desktop/Semester6/lime_grad/runs/ped2_demo
+```
+
+The demo saves:
+
+- a montage comparing input frames, reconstructions, and anomaly heatmaps
+- a frame-score plot for the selected surveillance window
+
+## Run Anomaly Detection On Your Own Video
+
+You can now scan an arbitrary video file, flag suspicious windows, and export heatmap overlays:
+
+```bash
+python /Users/adithyashetty/Desktop/Semester6/lime_grad/gradcam/demo_video_anomaly.py \
+  --checkpoint /Users/adithyashetty/Desktop/Semester6/lime_grad/runs/ped2_autoencoder/best_autoencoder.pt \
+  --video /absolute/path/to/security_footage.mp4 \
+  --output-dir /Users/adithyashetty/Desktop/Semester6/lime_grad/runs/video_anomaly
+```
+
+This script exports:
+
+- `*_summary.json`: flagged anomaly windows and time ranges
+- `*_scores.png`: anomaly-score timeline over the whole video
+- `*_top_frames.jpg`: top anomalous frames with heatmap overlays
+- `*_annotated.mp4`: an annotated video with heatmaps, scores, and flagged-window markers
+
+### Grad-CAM explanations
+
+By default the heatmaps are now produced by **Grad-CAM applied to the autoencoder's
+clip-level reconstruction score**, implemented in
+[recon_gradcam.py](gradcam/core/recon_gradcam.py):
+
+- Gradients of the per-clip top-k reconstruction error are taken with respect to a
+  chosen encoder layer's activations
+- Those gradients are pooled to per-channel importance weights
+- The weighted sum of activations is passed through `ReLU` and upsampled to input size
+
+This follows the Grad-CAM paper formulation, with the classifier logit replaced by the
+anomaly score — so the heatmap highlights **which spatial/temporal regions drove the
+model's anomaly decision**, not just where reconstruction happened to be noisy.
+
+Flags:
+
+- `--explanation-mode gradcam` (default) — Grad-CAM on the autoencoder score
+- `--explanation-mode reconstruction` — raw reconstruction-error heatmap (legacy)
+- `--target-layer enc3` (default) — any named submodule of the autoencoder whose
+  output is a 5D tensor; good choices are `enc3` or `bottleneck`
+
+Best results are expected on short, fixed-camera clips that resemble surveillance footage.
 
 ## What This Repo Implements From The Paper
 
